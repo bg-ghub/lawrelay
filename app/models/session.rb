@@ -46,8 +46,9 @@ class Session < ApplicationRecord
   def preserve_registration_activity
     return if user.system_admin? || user.email_verified?
 
-    User.where(id: user_id, system_role: "member", erased_at: nil, email_verified_at: nil)
+    changed = User.where(id: user_id, system_role: "member", erased_at: nil, email_verified_at: nil)
       .where("updated_at < ?", last_seen_at).update_all(updated_at: last_seen_at)
+    user.reload if changed.positive? && !user.has_changes_to_save?
   end
 
   def set_expiry
