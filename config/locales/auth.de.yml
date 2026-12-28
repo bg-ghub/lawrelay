@@ -143,6 +143,11 @@ de:
         body: "Bestätigen Sie Ihre E-Mail, um Ihr Konto fertig einzurichten."
         action: "E-Mail bestätigen"
         expiry: "Der Link läuft nach 72 Stunden ab. Ignorieren Sie diese E-Mail, wenn Sie dieses Konto nicht erstellt haben."
+        reminder:
+          subject: "Bestätigen Sie Ihre E-Mail-Adresse, um Ihr LawRelay-Konto zu behalten"
+          body: "Wenn Sie Ihre E-Mail-Adresse nicht bestätigen, wird Ihr LawRelay-Konto am %{date} automatisch gelöscht."
+          expiry: "Dieser Link ist 72 Stunden gültig. Ist er abgelaufen, melden Sie sich bei LawRelay an und fordern Sie eine neue Bestätigungs-E-Mail an."
+          support_html: "Falls die Bestätigung nicht gelingt, schreiben Sie von %{email} an %{support} und bitten Sie um manuelle Freischaltung."
   activerecord:
     attributes:
       user:

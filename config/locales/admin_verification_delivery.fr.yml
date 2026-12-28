@@ -13,3 +13,4 @@ fr:
       audit:
         actions:
           user_verification_resent: Nouvel envoi de vérification demandé
+          registration_verification_reminder: Rappel de confirmation de l’adresse e-mail

@@ -7,5 +7,6 @@ class RetentionCleanupJob < ApplicationJob
     Retention::Cleanup.new(dry_run: false).call
     Privacy::CompanyDataCleanup.new(dry_run: false).call
     ledger&.prune!
+    VerificationReminderJob.enqueue_due
   end
 end

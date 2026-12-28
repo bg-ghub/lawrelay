@@ -1,6 +1,7 @@
 module Retention
   module Policy
     UNVERIFIED_REGISTRATION = 30.days
+    VERIFICATION_REMINDER = UNVERIFIED_REGISTRATION - 7.days
     NOTIFICATION = 90.days
     CLOSED_WORK = 2.years
     RESOLVED_REQUEST = 2.years

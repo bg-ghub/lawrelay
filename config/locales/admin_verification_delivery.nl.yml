@@ -13,3 +13,4 @@ nl:
       audit:
         actions:
           user_verification_resent: Verificatiemail opnieuw aangevraagd
+          registration_verification_reminder: Herinnering voor e-mailbevestiging

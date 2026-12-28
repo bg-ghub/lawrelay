@@ -13,3 +13,4 @@ en:
       audit:
         actions:
           user_verification_resent: Verification email resend requested
+          registration_verification_reminder: Email confirmation reminder

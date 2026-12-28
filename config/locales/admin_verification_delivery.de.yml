@@ -13,3 +13,4 @@ de:
       audit:
         actions:
           user_verification_resent: Erneuter Bestätigungsversand angefordert
+          registration_verification_reminder: Erinnerung zur Bestätigung der E-Mail-Adresse

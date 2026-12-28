@@ -26,66 +26,21 @@ module Retention
     private
 
     def purge_unverified_users
-      User.where(system_role: "member", email_verified_at: nil, erased_at: nil,
-        deletion_requested_at: nil, deletion_scheduled_at: nil, deletion_request_id: nil)
-        .where(updated_at: ..Policy.before(Policy::UNVERIFIED_REGISTRATION, now: @now)).find_each do |user|
-        next unless stale_unverified?(user)
+      UnverifiedRegistration.candidates(now: @now).find_each do |user|
+        next unless UnverifiedRegistration.new(user, now: @now).expired?
 
         destroy(user, :unverified_users) do
           user.lock!
-          next unless stale_unverified?(user)
+          registration = UnverifiedRegistration.new(user, now: @now)
+          next unless registration.expired?
 
-          remove_isolated_registration!(user)
+          firm = user.primary_firm
+          registration.audits.destroy_all
+          firm.billing_account&.destroy!
+          user.destroy!
+          firm.destroy! if firm.users.reload.none?
         end
       end
-    end
-
-    def stale_unverified?(user)
-      cutoff = Policy.before(Policy::UNVERIFIED_REGISTRATION, now: @now)
-      return false unless user.system_role == "member" && user.email_verified_at.nil? && user.erased_at.nil?
-      return false if user.deletion_pending?
-      return false unless user.updated_at <= cutoff
-      profile = user.lawyer_profile
-      return false if profile&.manual_activation_valid?
-      return false if Protection.held?(user, now: @now)
-      return false if user.created_assignments.exists? || user.proposals.exists? || user.privacy_requests.exists? || user.submitted_reports.exists?
-      return false unless isolated_registration?(user)
-
-      return false if profile && profile.updated_at > cutoff
-      return false if profile&.verified_at || user.firms.where.not(verified_at: nil).exists?
-
-      last_seen = user.sessions.maximum(:last_seen_at)
-      last_seen.blank? || last_seen <= cutoff
-    end
-
-    def isolated_registration?(user)
-      memberships = user.memberships.includes(:firm).to_a
-      return false unless memberships.one?
-
-      firm = memberships.first.firm
-      return false unless firm.users.where.not(id: user.id).none?
-      return false if firm.assignments.exists? || Proposal.where(firm: firm).exists?
-
-      account = firm.billing_account
-      return false if account && (!account.subscriptions.empty? || !account.billing_payments.empty? || !account.invoices.empty? || account.provider_customer_id.present?)
-
-      registration_audits(user:, firm:, account:).all? { |event| event.actor_user_id.blank? || event.actor_user_id == user.id }
-    end
-
-    def registration_audits(user:, firm:, account:)
-      records = [ user, user.lawyer_profile, firm, account ].compact
-      records.reduce(AuditEvent.where(actor_user: user).or(AuditEvent.where(firm: firm))) do |scope, record|
-        scope.or(AuditEvent.where(auditable: record))
-      end
-    end
-
-    def remove_isolated_registration!(user)
-      firm = user.primary_firm
-      account = firm&.billing_account
-      registration_audits(user:, firm:, account:).destroy_all
-      account&.destroy!
-      user.destroy!
-      firm.destroy! if firm && firm.users.reload.none?
     end
 
     def purge_assignments

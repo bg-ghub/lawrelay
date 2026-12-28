@@ -143,6 +143,11 @@ nl:
         body: "Bevestig uw e-mailadres voor uw LawRelay-account."
         action: "E-mailadres bevestigen"
         expiry: "Deze link verloopt na 72 uur. Negeer deze e-mail als u dit account niet hebt aangemaakt."
+        reminder:
+          subject: "Bevestig uw e-mailadres om uw LawRelay-account te behouden"
+          body: "Als u uw e-mailadres niet bevestigt, wordt uw LawRelay-account op %{date} automatisch verwijderd."
+          expiry: "Deze link is 72 uur geldig. Is de link verlopen? Meld u aan bij LawRelay om een nieuwe bevestigingsmail aan te vragen."
+          support_html: "Lukt de bevestiging niet? Vraag onze Dienst Ondersteuning om handmatige activering. Stuur hiervoor een e-mail vanaf %{email} naar %{support}."
   activerecord:
     attributes:
       user:

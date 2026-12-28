@@ -143,6 +143,11 @@ fr:
         body: "Confirmez votre e-mail pour terminer la création de votre compte."
         action: "Confirmer l’e-mail"
         expiry: "Ce lien expire dans 72 heures. Ignorez cet e-mail si vous n’avez pas créé ce compte."
+        reminder:
+          subject: "Confirmez votre adresse e-mail pour conserver votre compte LawRelay"
+          body: "Sans confirmation de votre adresse e-mail, votre compte LawRelay sera automatiquement supprimé le %{date}."
+          expiry: "Ce lien est valable 72 heures. S’il a expiré, connectez-vous à LawRelay pour demander un nouvel e-mail de confirmation."
+          support_html: "En cas de difficulté, écrivez à %{support} depuis l’adresse %{email} pour demander une activation manuelle."
   activerecord:
     attributes:
       user:

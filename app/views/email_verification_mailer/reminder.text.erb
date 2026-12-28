@@ -1,0 +1,10 @@
+<%= t("auth.mailers.email_verification.heading", name: professional_salutation(@user)) %>
+
+<%= t("auth.mailers.email_verification.reminder.body", date: l(@deletion_on, format: :long)) %>
+
+<%= t("auth.mailers.email_verification.action") %>
+<%= @verification_url %>
+
+<%= t("auth.mailers.email_verification.reminder.expiry") %>
+
+<%= I18n.t("auth.mailers.email_verification.reminder.support_html", email: @user.email_address, support: @support_email) %>

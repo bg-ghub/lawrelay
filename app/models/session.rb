@@ -7,6 +7,7 @@ class Session < ApplicationRecord
   belongs_to :user
 
   before_validation :set_expiry, on: :create
+  after_create :preserve_registration_activity
 
   validates :expires_at, presence: true
 
@@ -18,7 +19,7 @@ class Session < ApplicationRecord
   def record_activity!(at: Time.current)
     return if last_seen_at.present? && last_seen_at > ACTIVITY_WRITE_INTERVAL.ago
 
-    update_columns(last_seen_at: at, updated_at: at)
+    preserve_registration_activity if update_columns(last_seen_at: at, updated_at: at)
   end
 
   def admin_mfa_verified?(at: Time.current)
@@ -39,6 +40,15 @@ class Session < ApplicationRecord
   end
 
   private
+
+  # A logout or the daily session purge must not move an unconfirmed
+  # registration's reminder and deletion dates back to the original signup.
+  def preserve_registration_activity
+    return if user.system_admin? || user.email_verified?
+
+    User.where(id: user_id, system_role: "member", erased_at: nil, email_verified_at: nil)
+      .where("updated_at < ?", last_seen_at).update_all(updated_at: last_seen_at)
+  end
 
   def set_expiry
     self.expires_at ||= (user&.system_admin? ? ADMIN_LIFETIME : LIFETIME).from_now

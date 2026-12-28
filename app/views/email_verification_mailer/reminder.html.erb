@@ -1,0 +1,5 @@
+<h1><%= t("auth.mailers.email_verification.heading", name: professional_salutation(@user)) %></h1>
+<p><%= t("auth.mailers.email_verification.reminder.body", date: l(@deletion_on, format: :long)) %></p>
+<p><%= link_to t("auth.mailers.email_verification.action"), @verification_url %></p>
+<p><%= t("auth.mailers.email_verification.reminder.expiry") %></p>
+<p><%= t("auth.mailers.email_verification.reminder.support_html", email: @user.email_address, support: mail_to(@support_email)) %></p>
